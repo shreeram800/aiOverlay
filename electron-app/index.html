@@ -90,6 +90,13 @@
         .setting-row .range-value{width:34px;text-align:right;color:#a1a1aa;font-size:10px}
         .setting-row select{flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:4px;padding:4px;font-family:'Inter',sans-serif;font-size:11px;outline:none;cursor:pointer;-webkit-app-region:no-drag}
         .setting-row select option{background:#18181b;color:#fff}
+        .model-select-native{display:none}
+        .model-select{position:relative;flex:1;min-width:0}
+        .model-select-trigger{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:4px;padding:5px 7px;font:11px 'Inter',sans-serif;-webkit-app-region:no-drag}
+        .model-select-trigger:focus-visible,.model-select-option:focus-visible{outline:2px solid #818cf8;outline-offset:1px}
+        .model-select-menu{position:fixed;z-index:10000;max-height:240px;overflow-y:auto;background:#18181f;border:1px solid rgba(255,255,255,0.14);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,0.55);padding:3px}
+        .model-select-option{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;border:0;border-radius:4px;color:#e4e4e7;padding:7px 8px;font:11px 'Inter',sans-serif;-webkit-app-region:no-drag}
+        .model-select-option:hover,.model-select-option[aria-selected="true"]{background:rgba(99,102,241,0.2);color:#fff}
         .setting-row input[type="range"]{flex:1;cursor:pointer;accent-color:#818cf8;-webkit-app-region:no-drag}
         .setting-row input[type="text"],.setting-row input[type="password"]{flex:1;min-width:0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:4px;padding:5px 7px;font-family:'Inter',sans-serif;font-size:11px;outline:none;-webkit-app-region:no-drag;text-align:center}
         .setting-row input[type="text"]:focus,.setting-row input[type="password"]:focus{border-color:rgba(129,140,248,0.65)}

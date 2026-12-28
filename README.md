@@ -437,3 +437,4 @@ If installation reports a missing native system library, install the matching de
 - Replace all example placeholder values; a placeholder is not a usable key.
 - Check provider quota, model access, and the terminal/Electron console error.
 - Set `LLM_PROVIDER` to a comma-separated order of configured providers if you need to change fallback order.
+# aiOverlay

@@ -62,6 +62,116 @@ const textAgentStatus = document.getElementById('text-agent-status');
 const followupShortcutInput = document.getElementById('followup-shortcut');
 const followupShortcutError = document.getElementById('followup-shortcut-error');
 
+function createInWindowModelSelect(select) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'model-select';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'model-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  const menu = document.createElement('div');
+  menu.className = 'model-select-menu';
+  menu.setAttribute('role', 'listbox');
+  menu.hidden = true;
+  const label = select.parentElement.querySelector(`label[for="${select.id}"]`);
+  if (label) {
+    const triggerId = `${select.id}-trigger`;
+    trigger.id = triggerId;
+    label.htmlFor = triggerId;
+    trigger.setAttribute('aria-label', label.textContent.trim());
+  }
+  trigger.setAttribute('aria-controls', `${select.id}-menu`);
+  menu.id = `${select.id}-menu`;
+
+  const closeMenu = (restoreFocus = false) => {
+    menu.hidden = true;
+    menu.remove();
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus();
+  };
+  const syncSelected = () => {
+    const selectedOption = select.selectedOptions[0];
+    trigger.textContent = selectedOption?.textContent || 'Choose a model';
+    for (const option of menu.children) {
+      option.setAttribute('aria-selected', String(option.dataset.value === select.value));
+    }
+  };
+  const openMenu = () => {
+    menu.replaceChildren(...Array.from(select.options, (option) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'model-select-option';
+      item.setAttribute('role', 'option');
+      item.dataset.value = option.value;
+      item.textContent = option.textContent;
+      item.addEventListener('click', () => {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        closeMenu(true);
+      });
+      return item;
+    }));
+    syncSelected();
+    document.body.append(menu);
+    menu.hidden = false;
+    menu.style.top = '';
+    menu.style.bottom = '';
+    menu.style.maxHeight = '240px';
+    const bounds = trigger.getBoundingClientRect();
+    menu.style.left = `${bounds.left}px`;
+    menu.style.width = `${bounds.width}px`;
+    const availableBelow = window.innerHeight - bounds.bottom;
+    if (availableBelow >= Math.min(menu.scrollHeight, 240) || availableBelow >= bounds.top) {
+      menu.style.top = `${bounds.bottom + 3}px`;
+      menu.style.maxHeight = `${Math.max(80, Math.min(240, availableBelow - 6))}px`;
+    } else {
+      menu.style.bottom = `${window.innerHeight - bounds.top + 3}px`;
+      menu.style.maxHeight = `${Math.max(80, Math.min(240, bounds.top - 6))}px`;
+    }
+    trigger.setAttribute('aria-expanded', 'true');
+  };
+
+  trigger.addEventListener('click', () => {
+    if (menu.hidden) openMenu();
+    else closeMenu();
+  });
+  trigger.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (menu.hidden) openMenu();
+      const options = [...menu.children];
+      options[event.key === 'ArrowDown' ? 0 : options.length - 1]?.focus();
+    }
+  });
+  menu.addEventListener('keydown', (event) => {
+    const options = [...menu.children];
+    const index = options.indexOf(document.activeElement);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMenu(true);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const next = event.key === 'ArrowDown'
+        ? Math.min(index + 1, options.length - 1)
+        : Math.max(index - 1, 0);
+      options[next]?.focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      options[event.key === 'Home' ? 0 : options.length - 1]?.focus();
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!menu.hidden && !wrapper.contains(event.target) && !menu.contains(event.target)) closeMenu();
+  });
+  window.addEventListener('resize', () => closeMenu());
+  select.addEventListener('change', syncSelected);
+  select.classList.add('model-select-native');
+  select.insertAdjacentElement('afterend', wrapper);
+  wrapper.append(trigger);
+  syncSelected();
+}
+
 async function saveAgentSelection(task, select, status) {
   try {
     const selection = JSON.parse(select.value);
@@ -96,6 +206,9 @@ async function loadAgentOptions() {
     populate(listeningAgentSelect, config.text, config.selectedTextAgent);
     populate(textAgentSelect, config.text, config.selectedTextAgent);
     populate(captureAgentSelect, config.vision, config.selectedVisionAgent);
+    createInWindowModelSelect(listeningAgentSelect);
+    createInWindowModelSelect(textAgentSelect);
+    createInWindowModelSelect(captureAgentSelect);
     const syncTextSelects = (source) => {
       textAgentSelect.value = source.value;
       listeningAgentSelect.value = source.value;
